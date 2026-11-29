@@ -1,0 +1,4 @@
+transformers>=5.13
+accelerate
+pytest
+matplotlib
