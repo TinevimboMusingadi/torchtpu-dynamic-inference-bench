@@ -1,0 +1,45 @@
+{
+ "env": {
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "python": "3.12.16",
+  "device": "tpu",
+  "defer_and_fuse_env": "",
+  "torch_tpu": "?"
+ },
+ "args": {
+  "device": "tpu",
+  "model": "Qwen/Qwen3-0.6B",
+  "dtype": "float32",
+  "modes": "eager_exact,eager_bucket,compile_exact,compile_bucket,dyncache_eager,dyncache_compile_none,dyncache_compile_true,hf_generate",
+  "workloads": "W3,W1,W2",
+  "batches": 20,
+  "seed": 0,
+  "repeats": 2,
+  "time_budget": 240.0,
+  "check": 8,
+  "eager": "strict",
+  "backend": null,
+  "compile_mode": null,
+  "cache_gb": 6.0,
+  "out": "results",
+  "tag": ""
+ },
+ "eager_mode": "strict",
+ "recompile_limits": {
+  "recompile_limit": 1024,
+  "cache_size_limit": 1024,
+  "accumulated_recompile_limit": 1024,
+  "accumulated_cache_size_limit": 1024
+ },
+ "mode": "dyncache_eager",
+ "mode_spec": {
+  "kind": "dynamic",
+  "padding": "exact",
+  "compile": false
+ },
+ "workload": "W3",
+ "trace": "W3_seed0_20.json",
+ "error": "OutOfMemoryError: the TPU ran out of memory while allocating tensor float32[13, 512, 16, 64]",
+ "traceback": "ut_ids, batch.attention_mask, batch.position_ids, batch.n_new)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py\", line 158, in no_grad\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/bench/bench/generate.py\", line 89, in __call__\n    logits = self.step(nxt[:, None], mask, pos, cache)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/bench/bench/generate.py\", line 74, in _forward\n    out = self.lm.model(input_ids=ids, attention_mask=mask, position_ids=pos,\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1040, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 472, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1186, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py\", line 361, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 397, in forward\n    \"full_attention\": create_causal_mask(**mask_kwargs),\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/masking_utils.py\", line 1005, in create_causal_mask\n    causal_mask = mask_interface(\n                  ^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/masking_utils.py\", line 517, in sdpa_mask\n    if allow_is_causal_skip and _ignore_causal_mask_sdpa(\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/masking_utils.py\", line 292, in _ignore_causal_mask_sdpa\n    if (q_length == 1 or kv_length == q_length) and (padding_mask is None or fast_all(padding_mask)):\n                                                                             ^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: the TPU ran out of memory while allocating tensor float32[13, 512, 16, 64]\n"
+}

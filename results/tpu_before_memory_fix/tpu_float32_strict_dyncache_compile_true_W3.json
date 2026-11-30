@@ -1,0 +1,46 @@
+{
+ "env": {
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "python": "3.12.16",
+  "device": "tpu",
+  "defer_and_fuse_env": "",
+  "torch_tpu": "?"
+ },
+ "args": {
+  "device": "tpu",
+  "model": "Qwen/Qwen3-0.6B",
+  "dtype": "float32",
+  "modes": "eager_exact,eager_bucket,compile_exact,compile_bucket,dyncache_eager,dyncache_compile_none,dyncache_compile_true,hf_generate",
+  "workloads": "W3,W1,W2",
+  "batches": 20,
+  "seed": 0,
+  "repeats": 2,
+  "time_budget": 240.0,
+  "check": 8,
+  "eager": "strict",
+  "backend": null,
+  "compile_mode": null,
+  "cache_gb": 6.0,
+  "out": "results",
+  "tag": ""
+ },
+ "eager_mode": "strict",
+ "recompile_limits": {
+  "recompile_limit": 1024,
+  "cache_size_limit": 1024,
+  "accumulated_recompile_limit": 1024,
+  "accumulated_cache_size_limit": 1024
+ },
+ "mode": "dyncache_compile_true",
+ "mode_spec": {
+  "kind": "dynamic",
+  "padding": "exact",
+  "compile": true,
+  "dynamic": true
+ },
+ "workload": "W3",
+ "trace": "W3_seed0_20.json",
+ "error": "BackendCompilerFailed: backend='tpu' raised:\nNotImplementedError: TPU backend does not support torch.compile(..., dynamic=True, ...). Please run torch.compile() with dynamic=None or default dynamism i.e. torch.compile(model) and try again.\n\nSet TORCHDYNAMO_VERBOSE=1 for the full Dynamo stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/Tinevimbo/bench/bench/run.py\", line 225, in main\n    r = run_mode(lm, mode, trace, args)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/bench/bench/run.py\", line 115, in run_mode\n    toks = generate(batch)\n           ^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/bench/bench/run.py\", line 101, in generate\n    return dyn(batch.input_ids, batch.attention_mask, batch.position_ids, batch.n_new)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py\", line 158, in no_grad\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/bench/bench/generate.py\", line 89, in __call__\n    logits = self.step(nxt[:, None], mask, pos, cache)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py\", line 1282, in compile_wrapper\n    raise e.remove_dynamo_frames() from None\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/_dynamo/output_graph.py\", line 3324, in _call_user_compiler\n    raise BackendCompilerFailed(\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/_dynamo/output_graph.py\", line 3292, in _call_user_compiler\n    compiled_fn = compiler_fn(gm, example_inputs)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/_dynamo/repro/after_dynamo.py\", line 163, in __call__\n    compiled_gm = compiler_fn(gm, example_inputs)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/__init__.py\", line 3050, in __call__\n    return self.compiler_fn(model_, inputs_, **self.kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch_tpu/_internal/compile/_backend.py\", line 958, in __call__\n    raise NotImplementedError(\ntorch._dynamo.exc.BackendCompilerFailed: backend='tpu' raised:\nNotImplementedError: TPU backend does not support torch.compile(..., dynamic=True, ...). Please run torch.compile() with dynamic=None or default dynamism i.e. torch.compile(model) and try again.\n\nSet TORCHDYNAMO_VERBOSE=1 for the full Dynamo stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n\n"
+}

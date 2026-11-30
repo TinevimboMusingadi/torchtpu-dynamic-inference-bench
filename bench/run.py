@@ -17,6 +17,7 @@ Each repeat replays the whole trace: repeat 1 includes compiles ("cold"), later 
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import statistics
 import time
@@ -69,8 +70,13 @@ class StaticPool:
             self.pool.move_to_end(key)
             return self.pool[key]
         need = B * (T + N) * self.per_token
+        evicted = False
         while self.pool and sum(b * (t + n) for b, t, n in self.pool) * self.per_token + need > self.budget:
-            self.pool.popitem(last=False)
+            _, old = self.pool.popitem(last=False)
+            del old
+            evicted = True
+        if evicted:   # free the old KV caches now: on TPU they otherwise pile up until allocation fails
+            gc.collect()
         self.pool[key] = StaticGenerator(self.lm, B, T, N, **self.kw)
         self.created += 1
         return self.pool[key]
@@ -114,6 +120,7 @@ def run_mode(lm: LM, mode: str, trace: dict, args) -> dict:
             with Timer(lm.device) as t:
                 toks = generate(batch)
             new_graphs = compiles.graphs() - g0
+            gc.collect()   # outside the timed region: drop this batch's dynamic cache and temporaries
             rows.append({"B": batch.n_real, "B_pad": batch.shape[0], "T": max(batch.lens), "T_pad": batch.shape[1],
                          "N": batch.n_new_real, "N_pad": batch.n_new, "seconds": round(t.seconds, 5),
                          "new_graphs": new_graphs, "useful_tokens": batch.useful_tokens,
@@ -126,8 +133,15 @@ def run_mode(lm: LM, mode: str, trace: dict, args) -> dict:
                         outputs[f"{b}-{r}"] = row
         repeats.append(summarise(rows, truncated))
         print(f"[bench] {mode} {trace['name']} repeat {rep + 1}: {repeats[-1]['summary']}", flush=True)
+    created = pool.created if pool else None
     return {"repeats": repeats, "outputs": outputs, "backend": backend if spec["compile"] else None,
-            "static_generators_created": pool.created if pool else None}
+            "static_generators_created": created}
+
+
+def free_device_memory():
+    """Between modes: drop every generator and compiled graph so each mode starts with the same free memory."""
+    compiles.reset()
+    gc.collect()
 
 
 def summarise(rows: list[dict], truncated: bool) -> dict:
@@ -160,6 +174,8 @@ def reference_outputs(lm: LM, trace: dict, keys: list[str]) -> dict:
         batch = make_batch([request_ids(trace, b, r)], n, lm.pad_id, lm.device, "exact")
         gen = StaticGenerator(lm, *batch.shape)
         ref[key] = gen(batch.input_ids, batch.attention_mask, batch.position_ids)[0, :n].cpu().tolist()
+        del gen
+        gc.collect()
     return ref
 
 
@@ -199,7 +215,7 @@ def main(argv=None):
     p.add_argument("--eager", default="strict", choices=["strict", "defer"], help="TorchTPU eager mode")
     p.add_argument("--backend", default=None, help="compile backend (default: tpu / inductor / eager)")
     p.add_argument("--compile-mode", default=None, help='torch.compile mode for static modes, e.g. "reduce-overhead"')
-    p.add_argument("--cache-gb", type=float, default=6.0, help="memory budget for kept static KV caches")
+    p.add_argument("--cache-gb", type=float, default=3.0, help="memory budget for kept static KV caches")
     p.add_argument("--out", default="results")
     p.add_argument("--tag", default="")
     args = p.parse_args(argv)
@@ -233,6 +249,7 @@ def main(argv=None):
                 res["error"] = f"{type(e).__name__}: {e}"[:2000]
                 res["traceback"] = traceback.format_exc()[-4000:]
                 print(f"[bench] {mode} {w} ERROR {res['error'][:300]}", flush=True)
+            free_device_memory()
             name = f"{device.type}_{args.dtype}_{eager.replace('/', '')}_{mode}_{w}{('_' + args.tag) if args.tag else ''}.json"
             (out_dir / name).write_text(json.dumps(res, indent=1))
     print("[bench] done", flush=True)

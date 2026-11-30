@@ -1,0 +1,45 @@
+{
+ "env": {
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "python": "3.12.16",
+  "device": "tpu",
+  "defer_and_fuse_env": "",
+  "torch_tpu": "?"
+ },
+ "args": {
+  "device": "tpu",
+  "model": "Qwen/Qwen3-0.6B",
+  "dtype": "float32",
+  "modes": "eager_exact,eager_bucket,compile_exact,compile_bucket,dyncache_eager,dyncache_compile_none,dyncache_compile_true,hf_generate",
+  "workloads": "W3,W1,W2",
+  "batches": 20,
+  "seed": 0,
+  "repeats": 2,
+  "time_budget": 240.0,
+  "check": 8,
+  "eager": "strict",
+  "backend": null,
+  "compile_mode": null,
+  "cache_gb": 6.0,
+  "out": "results",
+  "tag": ""
+ },
+ "eager_mode": "strict",
+ "recompile_limits": {
+  "recompile_limit": 1024,
+  "cache_size_limit": 1024,
+  "accumulated_recompile_limit": 1024,
+  "accumulated_cache_size_limit": 1024
+ },
+ "mode": "compile_exact",
+ "mode_spec": {
+  "kind": "static",
+  "padding": "exact",
+  "compile": true
+ },
+ "workload": "W3",
+ "trace": "W3_seed0_20.json",
+ "error": "OutOfMemoryError: the TPU ran out of memory while allocating tensor float32[32, 512, 16, 64]",
+ "traceback": "ModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1186, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py\", line 361, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 407, in forward\n    hidden_states = decoder_layer(\n                    ^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/modeling_layers.py\", line 124, in forward_with_checkpointing\n    return forward(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 301, in forward\n    hidden_states, _ = self.self_attn(\n                       ^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 253, in forward\n    key_states, value_states = cache.update(key_states, value_states, self.layer_idx, kwargs=kwargs)\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/cache_utils.py\", line 1620, in update\n    keys, values = self.layers[layer_idx].update(key_states, value_states, *args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/cache_utils.py\", line 477, in update\n    self.lazy_initialization(key_states, value_states)\n  File \"/home/Tinevimbo/venv/lib/python3.12/site-packages/transformers/cache_utils.py\", line 449, in lazy_initialization\n    self.cumulative_length = self.cumulative_length.to(self.device)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: the TPU ran out of memory while allocating tensor float32[32, 512, 16, 64]\n"
+}

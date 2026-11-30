@@ -8,8 +8,9 @@ That project avoided dynamic shapes on purpose: padding buckets, a fixed batch s
 **1 compiled graph and 0 recompiles** across every sweep. This repo measures what happens when you *don't* do that,
 and how much of the cost padding and compiling buy back.
 
-> Status: code and CPU tests done; TPU and GPU runs not yet done. No result numbers are published here until they
-> come from `results/*.json`.
+> Status: TPU v5e-1 run done (W1-W3, fp32 Strict + DeferAndFuse + bf16): raw results in `results/tpu/`, table in
+> [`results/tpu/REPORT.md`](results/tpu/REPORT.md). GPU run not done yet. `results/tpu_before_memory_fix/` keeps the
+> first attempt, where old KV caches piled up and every W3 mode ran out of TPU memory (fixed in `bench/run.py`).
 
 ## What is measured
 
