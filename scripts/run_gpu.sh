@@ -7,7 +7,7 @@ export HF_HUB_DISABLE_XET=1 PYTHONUNBUFFERED=1
 mkdir -p logs results
 B=${BATCHES:-40}
 BUDGET=${BUDGET:-600}
-COMMON="--device cuda --batches $B --time-budget $BUDGET --repeats 2"
+COMMON="--device cuda --resume --batches $B --time-budget $BUDGET --repeats 2"
 STEPS=${@:-smoke all graphs bf16}
 for s in $STEPS; do
   case $s in

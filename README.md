@@ -8,9 +8,13 @@ That project avoided dynamic shapes on purpose: padding buckets, a fixed batch s
 **1 compiled graph and 0 recompiles** across every sweep. This repo measures what happens when you *don't* do that,
 and how much of the cost padding and compiling buy back.
 
-> Status: TPU v5e-1 run done (W1-W3, fp32 Strict + DeferAndFuse + bf16): raw results in `results/tpu/`, table in
-> [`results/tpu/REPORT.md`](results/tpu/REPORT.md). GPU run not done yet. `results/tpu_before_memory_fix/` keeps the
-> first attempt, where old KV caches piled up and every W3 mode ran out of TPU memory (fixed in `bench/run.py`).
+> Status: both runs done for W1-W3 in fp32, same traces (byte-identical trace JSON). Combined table:
+> [`results/REPORT.md`](results/REPORT.md); per device: [`results/tpu/`](results/tpu/REPORT.md) (TPU v5e-1, Strict +
+> DeferAndFuse + bf16) and [`results/gpu/`](results/gpu/REPORT.md) (NVIDIA L4 on a 4-vCPU g2-standard-4, inductor).
+> Not run on GPU: CUDA graphs and bf16 (the VM's time cap ran out). Several GPU compiled modes hit the 240 s per-pass
+> budget while inductor was still compiling; those rows are marked "cut at N batches".
+> `results/tpu_before_memory_fix/` keeps the first TPU attempt, where old KV caches piled up and every W3 mode ran out
+> of memory (fixed in `bench/run.py`).
 
 ## What is measured
 
@@ -69,6 +73,7 @@ On TPU the eager modes also run under DeferAndFuse. On GPU the compile backend i
 pip install -r requirements.txt
 python -m pytest tests                                    # CPU, tiny random Qwen3, ~2 min
 python -m bench.run --device cpu --model tiny --batches 3 --repeats 1      # smoke test, every mode
+# add --resume to skip modes that already have a result file (useful on spot VMs)
 ```
 
 TPU VM (v5e-1):
@@ -85,7 +90,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 nohup bash scripts/run_gpu.sh > logs/run.log 2>&1 &
 ```
-Then `python scripts/report.py` writes `results/REPORT.md` and the figures.
+Then `python scripts/report.py results/tpu results/gpu --out results` writes `results/REPORT.md` and the figures.
 
 Knobs: `BATCHES` (request batches per trace, default 40) and `BUDGET` (seconds per pass before a trace is cut
 short, default 600) keep runs inside a fixed VM budget. Truncated passes are marked in the report.

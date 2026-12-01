@@ -1,20 +1,26 @@
 """Tables and figures from results/*.json.
 
-    python scripts/report.py [results_dir]      -> results/REPORT.md, results/fig_throughput.png, results/fig_recompiles.png
+    python scripts/report.py [results_dir ...] [--out DIR]   -> DIR/REPORT.md, fig_throughput.png, fig_recompiles.png
+    e.g. python scripts/report.py results/tpu results/gpu --out results     (one table, both devices)
 Cold = first pass over the trace (compiles included). Warm = best later pass.
 """
 import json
 import sys
 from pathlib import Path
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "results")
+_args = sys.argv[1:]
+OUT = Path(_args.pop(_args.index("--out") + 1)) if "--out" in _args else None
+if "--out" in _args:
+    _args.remove("--out")
+DIRS = [Path(a) for a in _args] or [Path("results")]
+ROOT = OUT or DIRS[0]
 ORDER = ["eager_exact", "eager_bucket", "compile_exact", "compile_bucket", "dyncache_eager",
          "dyncache_compile_none", "dyncache_compile_true", "hf_generate"]
 
 
 def load():
     rows = []
-    for f in sorted(ROOT.glob("*.json")):
+    for f in sorted(f for d in DIRS for f in d.glob("*.json")):
         r = json.loads(f.read_text())
         if "mode" not in r or r["args"].get("tag") == "smoke":
             continue

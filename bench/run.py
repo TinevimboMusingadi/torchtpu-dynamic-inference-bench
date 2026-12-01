@@ -218,6 +218,7 @@ def main(argv=None):
     p.add_argument("--cache-gb", type=float, default=3.0, help="memory budget for kept static KV caches")
     p.add_argument("--out", default="results")
     p.add_argument("--tag", default="")
+    p.add_argument("--resume", action="store_true", help="skip modes whose result file already exists (spot VMs)")
     args = p.parse_args(argv)
 
     device = get_device(args.device)
@@ -235,6 +236,10 @@ def main(argv=None):
         trace_path = save_trace(trace, out_dir / "traces")
         ref = None
         for mode in args.modes.split(","):
+            name = f"{device.type}_{args.dtype}_{eager.replace('/', '')}_{mode}_{w}{('_' + args.tag) if args.tag else ''}.json"
+            if args.resume and (out_dir / name).exists():
+                print(f"[bench] {mode} {w} skipped (result exists)", flush=True)
+                continue
             res = {"env": env_stamp(device), "args": vars(args), "eager_mode": eager, "recompile_limits": limits,
                    "mode": mode, "mode_spec": MODES[mode], "workload": w, "trace": str(trace_path.name)}
             try:
@@ -250,7 +255,6 @@ def main(argv=None):
                 res["traceback"] = traceback.format_exc()[-4000:]
                 print(f"[bench] {mode} {w} ERROR {res['error'][:300]}", flush=True)
             free_device_memory()
-            name = f"{device.type}_{args.dtype}_{eager.replace('/', '')}_{mode}_{w}{('_' + args.tag) if args.tag else ''}.json"
             (out_dir / name).write_text(json.dumps(res, indent=1))
     print("[bench] done", flush=True)
 
